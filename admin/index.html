@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIMA STORE – لوحة التحكم</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: لوحة شغل هادية وواضحة – أرقام كبيرة وحالات بالألوان
+IDEA: دفتر أوردرات المحل: كل أوردر سطر، وكل عميل ملف بكود
+PICTURE: شريط الأرقام فوق + جدول الأوردرات بحالاته
+COLOUR and TYPE: أوف وايت وأسود + ألوان الحالات؛ Anton للأرقام، Cairo للعربي
+LAYOUT: هيدر، أرقام، تابات (أوردرات / عملاء / مخزون)، جدول، درج تفاصيل */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#0f0f0f);--card:light-dark(#fff,#181818);--ink:light-dark(#141414,#f1efea);--muted:light-dark(#6d6962,#9b978f);--line:light-dark(#e2ded5,#2a2a2a);--acc:light-dark(#141414,#f1efea);--accink:light-dark(#fff,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html,body{overflow-x:hidden}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Cairo,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #4d8cff;outline-offset:2px}
+.wrap{max-width:1280px;margin:auto;padding:0 max(3vw,14px)}
+header{background:#0f0f0f;color:#f1efea}
+.hd{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap}
+.logo{font:400 28px/1 Anton,Impact,sans-serif;direction:ltr}
+.hd span{opacity:.7;font-weight:600}
+.sp{flex:1}
+.status{font-size:13px;opacity:.75}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:400 clamp(26px,3vw,36px)/1.1 Anton,sans-serif;direction:ltr;text-align:right}
+.kpi span{font-size:13px;color:var(--muted);font-weight:700}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:10px 16px;font-weight:800;font-size:16px;border-bottom:3px solid transparent;min-height:44px;color:var(--muted)}
+.tabs button[aria-selected=true]{border-color:var(--ink);color:var(--ink)}
+.tabs b{font:400 13px/1 Anton,sans-serif;background:#e0412f;color:#fff;border-radius:10px;padding:3px 7px;margin-inline-start:6px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.paste h3{margin:0 0 4px;font-size:17px}
+.paste p{margin:0 0 10px;color:var(--muted);font-size:14px}
+textarea,input,select{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font-size:16px;min-height:44px}
+textarea{width:100%;min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1.5px solid var(--ink);background:none;border-radius:999px;padding:0 18px;min-height:42px;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn.fill{background:var(--acc);color:var(--accink)}
+.btn.wa{background:#1fa855;border-color:#1fa855;color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.msg{font-size:14px;margin-top:8px;min-height:20px}
+.msg.err{color:#d8402f}.msg.ok{color:#1d8a4a}
+.parsed{border:1.5px dashed var(--line);border-radius:12px;padding:12px;margin-top:10px;display:none}
+.parsed.on{display:block}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:none;border-radius:999px;padding:4px 14px;min-height:38px;font-weight:700;font-size:14px}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.search{flex:1;min-width:200px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:700;background:light-dark(#faf9f6,#141414)}
+tr.click{cursor:pointer}
+tr.click:hover td{background:light-dark(#faf8f3,#1d1d1d)}
+.num{direction:ltr;text-align:left;white-space:nowrap;font-weight:700}
+.code{font:400 15px/1 Anton,sans-serif;direction:ltr;letter-spacing:.5px;white-space:nowrap}
+.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;white-space:nowrap}
+.s-new{background:#fde3dd;color:#b3321f}.s-confirmed{background:#fff1c9;color:#8a6200}.s-shipped{background:#dde8ff;color:#2347a8}.s-delivered{background:#d9f2e2;color:#1d6b3d}.s-cancelled{background:#e7e5e1;color:#6b6861}
+:root[data-theme=dark] .pill,.dk .pill{filter:saturate(.9)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;inset-block:0;inset-inline-end:0;width:min(520px,100%);background:var(--card);z-index:50;transform:translateX(-105%);visibility:hidden;transition:transform .3s,visibility 0s .3s;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.25)}
+.drawer.on{transform:none;visibility:visible;transition:transform .3s}
+.dh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh h4{margin:0;font-size:20px;flex:1}
+.close{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:none;font-size:20px}
+.db{flex:1;overflow-y:auto;padding:16px 18px}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-size:14px;margin-bottom:14px}
+.kv dt{color:var(--muted);font-weight:700}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.items{border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.items div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.items div:last-child{border:0;font-weight:800}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.hist{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.hist div{display:flex;justify-content:space-between;padding:3px 0}
+h5{margin:16px 0 8px;font-size:15px}
+.stock td input{width:62px;min-height:36px;padding:4px 6px;text-align:center;font-weight:800;direction:ltr}
+.stock td input.low{border-color:#e0a100;background:light-dark(#fff8e3,#2a2208)}
+.stock td input.zero{border-color:#d8402f;background:light-dark(#fdecea,#2a1210)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-inline-end:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.note{font-size:13px;color:var(--muted)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,30px);background:#111;color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.scroll{overflow-x:auto}
+@media(max-width:760px){
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+table{font-size:13px}
+.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}
+.stack td{border:0;padding:3px 12px;padding-inline-start:8.5em;position:relative}
+.stack td::before{content:attr(data-l);position:absolute;inset-inline-start:12px;width:7.5em;color:var(--muted);font-weight:700}
+.kv{grid-template-columns:90px minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap hd"><span class="logo">HIMA STORE</span><span>لوحة التحكم</span><i class="sp"></i><span class="status" id="conn">بيحمّل...</span><button class="btn sm" id="logout" type="button" hidden style="color:#f1efea;border-color:#f1efea">خروج</button></div></header>
+<section id="login" class="wrap" hidden style="max-width:420px;padding-top:60px">
+<div class="box"><h2 style="margin:0 0 4px">تسجيل الدخول</h2><p class="note" style="margin:0 0 14px">لوحة تحكم HIMA STORE</p>
+<form id="lf" style="display:grid;gap:12px">
+<label style="display:grid;gap:4px;font-weight:700">الإيميل<input id="lEmail" type="email" autocomplete="username" dir="ltr" required></label>
+<label style="display:grid;gap:4px;font-weight:700">الباسورد<input id="lPass" type="password" autocomplete="current-password" dir="ltr" required></label>
+<button class="btn fill" type="submit" id="lBtn" style="justify-content:center">دخول</button>
+<div class="msg" id="lMsg"></div>
+<button class="btn sm" type="button" id="lReset" style="justify-self:start">نسيت الباسورد؟</button>
+</form></div>
+</section>
+<main class="wrap" id="app" hidden>
+<section class="kpis" aria-label="ملخص">
+<div class="kpi"><span>أوردرات جديدة</span><b id="kNew">–</b></div>
+<div class="kpi"><span>أوردرات مفتوحة</span><b id="kOpen">–</b></div>
+<div class="kpi"><span>مبيعات النهارده (ج.م)</span><b id="kToday">–</b></div>
+<div class="kpi"><span>مبيعات الشهر (ج.م)</span><b id="kMonth">–</b></div>
+</section>
+<nav class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="orders">الأوردرات<b id="tNew" hidden></b></button>
+<button role="tab" aria-selected="false" data-t="customers">العملاء</button>
+<button role="tab" aria-selected="false" data-t="stock">المخزون</button>
+</nav>
+<!-- الأوردرات -->
+<section id="v-orders">
+<div class="box paste">
+<h3>أوردر جديد</h3>
+<p>انسخ رسالة الأوردر من الواتساب والزقها هنا، واللوحة هتقراها وتحفظها.</p>
+<textarea id="pasteBox" placeholder="الزق رسالة الأوردر هنا..."></textarea>
+<div class="parsed" id="parsed"></div>
+<div class="row" style="margin-top:10px"><button class="btn fill" id="readBtn" type="button">اقرا الرسالة</button><button class="btn" id="saveBtn" type="button" hidden>احفظ الأوردر</button><button class="btn" id="clearBtn" type="button">امسح</button></div>
+<div class="msg" id="pasteMsg"></div>
+</div>
+<div class="filters" id="oFilters"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>رقم الأوردر</th><th>العميل</th><th>المحافظة</th><th>القطع</th><th>الإجمالي</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody id="oRows"></tbody></table></div>
+</section>
+<!-- العملاء -->
+<section id="v-customers" hidden>
+<div class="filters"><input class="search" id="cSearch" type="search" placeholder="دوّر بالكود أو الاسم أو الموبايل"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>الكود</th><th>الاسم</th><th>الموبايل</th><th>المحافظة</th><th>الأوردرات</th><th>إجمالي المشتريات</th><th>آخر أوردر</th></tr></thead><tbody id="cRows"></tbody></table></div>
+</section>
+<!-- المخزون -->
+<section id="v-stock" hidden>
+<div class="box"><div class="row"><div style="flex:1"><b>المخزون</b><div class="note">الكمية بتقل أوتوماتيك لما تعلّم الأوردر "اتأكد"، وبترجع لو اتلغى. ممكن تعدّل أي رقم بإيدك (بيتحفظ لما تخرج من الخانة). الأصفر = باقي 2 أو أقل، الأحمر = خلص.</div></div>
+<button class="btn" id="copyStock" type="button">انسخ المخزون للموقع</button></div><div class="msg" id="stockMsg"></div></div>
+<div class="scroll"><table class="stock"><thead><tr><th>المنتج</th><th>اللون</th><th>S</th><th>M</th><th>L</th><th>XL</th><th>XXL</th><th>الإجمالي</th></tr></thead><tbody id="sRows"></tbody></table></div>
+</section>
+<p class="note" style="margin:24px 0">اللوحة دي محمية بالإيميل والباسورد – محدش غيرك يقدر يفتحها أو يشوف بيانات العملاء.</p>
+</main>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="dh"><h4 id="dTitle"></h4><button class="close" id="dClose" type="button" aria-label="إغلاق">×</button></div><div class="db" id="dBody"></div></aside>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const SIZES=['S','M','L','XL','XXL'];
+let SHIP=70;
+let CATALOG=[
+{id:'heavy-hoodie',ar:'هودي تقيل',name:'Heavy Hoodie',price:850,colors:[['tangerine','Tangerine','#ef8a3e'],['royal','Royal','#3159d6'],['black','Onyx','#2a2a2a'],['olive','Olive','#8b976e'],['sand','Sand','#e2d2b3']]},
+{id:'boxy-tee',ar:'تيشيرت بوكسي',name:'Boxy Tee',price:450,colors:[['pink','Rose','#e7a1a4'],['offwhite','Bone','#ebe6da'],['black','Onyx','#2a2a2a'],['sage','Sage','#b6c3aa']]},
+{id:'jogger',ar:'سويت بانتس',name:'Cuffed Jogger',price:650,colors:[['grey','Heather','#b8b8b5'],['black','Onyx','#2a2a2a'],['navy','Navy','#27324a'],['mocha','Mocha','#6f5544']]}
+];
+const ST={new:'جديد',confirmed:'اتأكد',shipped:'اتشحن',delivered:'اتسلم',cancelled:'اتلغى'};
+const ORDER=['new','confirmed','shipped','delivered','cancelled'];
+const APPLIED=new Set(['confirmed','shipped','delivered']);
+const findP=id=>CATALOG.find(p=>p.id===id);
+const colorName=(p,k)=>{const c=p&&p.colors.find(c=>c[0]===k);return c?c[1]:k;};
+const money=v=>Number(v||0).toLocaleString('en-US');
+const fmtDate=t=>{const d=new Date(t);return d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});};
+const normPhone=p=>{let d=String(p||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,''); if(d.startsWith('20')&&d.length===12) d='0'+d.slice(2); if(d.length===10&&d.startsWith('1')) d='0'+d; return d;};
+let toastT; function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2400);}
+let db=null, orders=[], customers=[], stock={}, ready={o:false,c:false,s:false};
+/* ---------- تابات ---------- */
+let tab='orders';
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['orders','customers','stock'].forEach(v=>$('v-'+v).hidden=v!==tab);}));
+/* ---------- قراءة رسالة الأوردر ---------- */
+let pending=null;
+function field(t,label){const m=t.match(new RegExp(label+'\\s*[:：]\\s*(.+)'));return m?m[1].trim():'';}
+function parseMsg(t){
+const ref=t.match(/ref:\s*HIMA\|v1\|([A-Za-z0-9-]+)\|([A-Za-z0-9.,_-]+)/);
+if(!ref) return {err:'مش لاقي سطر "ref" في الرسالة – اتأكد إنك ناسخ الرسالة كلها زي ما وصلت من الموقع.'};
+const items=[];
+for(const part of ref[2].split(',')){ const [pid,ck,sz,q]=part.split('.'); const p=findP(pid);
+if(!p||!SIZES.includes(sz)||!(+q>0)) return {err:`فيه قطعة مش مفهومة في الرسالة: ${part}`};
+items.push({pid,ck,sz,q:+q,price:p.price}); }
+const o={no:ref[1],items,name:field(t,'الاسم'),phone:normPhone(field(t,'الموبايل')),gov:field(t,'المحافظة'),addr:field(t,'العنوان'),notes:field(t,'ملاحظات')};
+if(!/^01\d{9}$/.test(o.phone)) return {err:'رقم موبايل العميل مش مظبوط في الرسالة.'};
+o.subtotal=items.reduce((s,i)=>s+i.price*i.q,0); o.shipping=SHIP; o.total=o.subtotal+SHIP;
+const mt=t.match(/الإجمالي\s*[:：]\s*([\d,]+)/); o.msgTotal=mt?+mt[1].replace(/,/g,''):null;
+return {o};
+}
+function itemLabel(i){const p=findP(i.pid);return `${p?p.ar:i.pid} · ${colorName(p,i.ck)} · ${i.sz} × ${i.q}`;}
+$('readBtn').addEventListener('click',()=>{
+const r=parseMsg($('pasteBox').value); const m=$('pasteMsg'); m.className='msg';
+if(r.err){pending=null;$('parsed').classList.remove('on');$('saveBtn').hidden=true;m.textContent=r.err;m.classList.add('err');return;}
+const o=r.o; pending=o;
+const cust=customers.find(c=>c.phone===o.phone); const dup=orders.find(x=>x.no===o.no);
+$('parsed').innerHTML=`<div class="kv"><dt>رقم الأوردر</dt><dd class="code">${esc(o.no)}</dd>
+<dt>العميل</dt><dd>${esc(o.name)} – <span dir="ltr">${esc(o.phone)}</span> ${cust?`<span class="code">${esc(cust.code)}</span> (عميل قديم – ${cust.orders.length} أوردر)`:'<b>عميل جديد</b> – هياخد كود جديد'}</dd>
+<dt>العنوان</dt><dd>${esc(o.gov)} – ${esc(o.addr)}</dd>${o.notes?`<dt>ملاحظات</dt><dd>${esc(o.notes)}</dd>`:''}</div>
+<div class="items">${o.items.map(i=>`<div><span>${esc(itemLabel(i))}</span><span class="num">${money(i.price*i.q)}</span></div>`).join('')}<div><span>الإجمالي بالشحن</span><span class="num">${money(o.total)} ج.م</span></div></div>
+${o.msgTotal!==null&&o.msgTotal!==o.total?`<div class="msg err">تنبيه: الإجمالي في الرسالة (${money(o.msgTotal)}) مختلف عن حساب اللوحة (${money(o.total)}) – راجع الأسعار.</div>`:''}
+${dup?`<div class="msg err">الأوردر رقم ${esc(o.no)} متسجل قبل كده. لو ده أوردر تاني فعلاً هيتحفظ برقم ${esc(uniqueNo(o.no))}.</div>`:''}`;
+$('parsed').classList.add('on'); $('saveBtn').hidden=false; m.textContent='';
+});
+function uniqueNo(no){ if(!orders.some(x=>x.no===no)) return no; for(const ch of 'BCDEFGHJKLMNPQRSTUVWXYZ'){ const n=no+ch; if(!orders.some(x=>x.no===n)) return n; } return no+'-'+Date.now().toString(36); }
+$('clearBtn').addEventListener('click',()=>{$('pasteBox').value='';pending=null;$('parsed').classList.remove('on');$('saveBtn').hidden=true;$('pasteMsg').textContent='';});
+async function nextCustCode(){
+const ref=db.doc('meta/counters'); const s=await ref.get(); const n=(s.exists&&s.data().cust)||0;
+let k=n+1, code; do{ code='HC-'+String(k).padStart(4,'0'); k++; }while(customers.some(c=>c.code===code));
+await ref.set({...(s.exists?s.data():{}),cust:k-1}); return code;
+}
+$('saveBtn').addEventListener('click',async()=>{
+if(!pending||!db) return; const btn=$('saveBtn'); btn.disabled=true; const m=$('pasteMsg'); m.className='msg';
+try{
+const o={...pending}; const same=orders.find(x=>x.no===o.no&&JSON.stringify(x.items)===JSON.stringify(o.items)&&x.phone===o.phone);
+if(same){ m.textContent=`الأوردر ده متسجل قبل كده (${same.no}).`; m.classList.add('err'); openOrder(same.no); return; }
+o.no=uniqueNo(o.no);
+let cust=customers.find(c=>c.phone===o.phone); const now=Date.now();
+if(!cust){ const code=await nextCustCode(); cust={code,name:o.name,phone:o.phone,gov:o.gov,addr:o.addr,firstAt:now,orders:[],spent:0}; }
+o.custCode=cust.code; o.status='new'; o.createdAt=now; o.updatedAt=now; o.history=[{s:'new',t:now}]; o.stockApplied=false; delete o.msgTotal;
+await db.doc('orders/'+o.no).set(o);
+await db.doc('customers/'+o.phone).set({...cust,name:o.name||cust.name,gov:o.gov||cust.gov,addr:o.addr||cust.addr,orders:[...cust.orders,o.no],lastAt:now});
+m.textContent=`اتحفظ ✓ أوردر ${o.no} – العميل ${cust.code}`; m.classList.add('ok');
+$('pasteBox').value=''; pending=null; $('parsed').classList.remove('on'); btn.hidden=true; location.hash='o-'+o.no;
+}catch(e){ m.textContent=e&&e.code==='quota_exceeded'?'مساحة اللوحة اتملت – كلمني نأرشف الأوردرات القديمة.':'حصلت مشكلة في الحفظ – جرّب تاني.'; m.classList.add('err'); }
+finally{ btn.disabled=false; }
+});
+/* ---------- الأوردرات ---------- */
+let oFilter='open', oQuery='';
+function renderFilters(){
+const counts={all:orders.length,open:orders.filter(o=>!['delivered','cancelled'].includes(o.status)).length}; ORDER.forEach(s=>counts[s]=orders.filter(o=>o.status===s).length);
+const list=[['open','المفتوحة'],['all','الكل'],...ORDER.map(s=>[s,ST[s]])];
+$('oFilters').innerHTML=list.map(([k,n])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${k===oFilter}">${n} (${counts[k]})</button>`).join('')+`<input class="search" id="oSearch" type="search" placeholder="دوّر برقم الأوردر أو الكود أو الاسم أو الموبايل" value="${esc(oQuery)}">`;
+$('oFilters').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{oFilter=b.dataset.f;renderOrders();}));
+const s=$('oSearch'); s.addEventListener('input',()=>{oQuery=s.value;renderRows();});
+}
+function match(o){ if(oFilter==='open'&&['delivered','cancelled'].includes(o.status)) return false; if(!['open','all'].includes(oFilter)&&o.status!==oFilter) return false;
+const q=oQuery.trim().toLowerCase(); if(!q) return true; return [o.no,o.custCode,o.name,o.phone,o.gov].some(v=>String(v||'').toLowerCase().includes(q)); }
+function renderRows(){
+const rows=orders.filter(match).sort((a,b)=>b.createdAt-a.createdAt);
+$('oRows').innerHTML=rows.length?rows.map(o=>`<tr class="click" data-no="${esc(o.no)}" tabindex="0"><td data-l="رقم الأوردر"><span class="code">${esc(o.no)}</span></td><td data-l="العميل"><span class="code">${esc(o.custCode)}</span> ${esc(o.name)}</td><td data-l="المحافظة">${esc(o.gov)}</td><td data-l="القطع">${o.items.reduce((s,i)=>s+i.q,0)}</td><td data-l="الإجمالي" class="num">${money(o.total)}</td><td data-l="التاريخ">${fmtDate(o.createdAt)}</td><td data-l="الحالة"><span class="pill s-${o.status}">${ST[o.status]}</span></td></tr>`).join('')
+:`<tr><td colspan="7" class="empty">${orders.length?'مفيش أوردرات بالفلتر ده.':'لسه مفيش أوردرات – أول ما يوصلك أوردر على الواتساب الزقه فوق.'}</td></tr>`;
+$('oRows').querySelectorAll('tr.click').forEach(r=>{const go=()=>{location.hash='o-'+r.dataset.no;};r.addEventListener('click',go);r.addEventListener('keydown',e=>{if(e.key==='Enter')go();});});
+}
+function renderOrders(){ renderFilters(); renderRows(); }
+/* ---------- تفاصيل أوردر ---------- */
+function waLink(phone,text){ return `https://wa.me/2${phone}?text=${encodeURIComponent(text)}`; }
+function custMsg(o,kind){
+const lines=o.items.map(i=>'- '+itemLabel(i)).join('\n');
+if(kind==='confirmed') return `أهلاً ${o.name}\nطلبك رقم ${o.no} من HIMA STORE اتأكد.\nكود العميل بتاعك: ${o.custCode} (احتفظ بيه لأي طلب جاي)\n${lines}\nالإجمالي: ${money(o.total)} ج.م – الدفع عند الاستلام.\nهنبلغك أول ما الطلب يتشحن.`;
+if(kind==='shipped') return `أهلاً ${o.name}\nطلبك رقم ${o.no} اتشحن وفي الطريق ليك.\nالإجمالي المطلوب عند الاستلام: ${money(o.total)} ج.م.\nشكراً إنك اخترت HIMA STORE.`;
+return `أهلاً ${o.name}\nبخصوص طلبك رقم ${o.no} من HIMA STORE:`;
+}
+let openNo=null;
+function openOrder(no){
+const o=orders.find(x=>x.no===no); openNo=no;
+if(!o){ $('dTitle').textContent='أوردر '+no; $('dBody').innerHTML=`<p>الأوردر ده لسه ماتحفظش في اللوحة.</p><p class="note">انسخ رسالته من الواتساب والزقها في خانة "أوردر جديد"، وبعدها اللينك ده هيفتحه على طول.</p><button class="btn fill" type="button" id="goPaste">روح لخانة اللزق</button>`;
+$('goPaste').addEventListener('click',()=>{closeDrawer();$('pasteBox').focus();}); showDrawer(); return; }
+const cust=customers.find(c=>c.phone===o.phone);
+$('dTitle').innerHTML=`أوردر <span class="code">${esc(o.no)}</span>`;
+$('dBody').innerHTML=`<div class="steps">${ORDER.map(s=>`<button type="button" class="chip" data-s="${s}" aria-pressed="${o.status===s}">${ST[s]}</button>`).join('')}</div>
+<div class="msg" id="stMsg"></div>
+<dl class="kv"><dt>العميل</dt><dd><span class="code">${esc(o.custCode)}</span> ${esc(o.name)} ${cust&&cust.orders.length>1?`<span class="note">(${cust.orders.length} أوردرات)</span>`:''}</dd>
+<dt>الموبايل</dt><dd dir="ltr" style="text-align:right">${esc(o.phone)}</dd><dt>المحافظة</dt><dd>${esc(o.gov)}</dd><dt>العنوان</dt><dd>${esc(o.addr)}</dd>${o.notes?`<dt>ملاحظات</dt><dd>${esc(o.notes)}</dd>`:''}<dt>التاريخ</dt><dd>${fmtDate(o.createdAt)}</dd>${o.priceCheck===false?'<dt>تنبيه</dt><dd style="color:#d8402f">الأسعار في الأوردر مختلفة عن أسعار الموقع – راجعها.</dd>':''}</dl>
+<div class="items">${o.items.map(i=>`<div><span>${esc(itemLabel(i))}</span><span class="num">${money(i.price*i.q)}</span></div>`).join('')}<div><span>شحن</span><span class="num">${money(o.shipping)}</span></div><div><span>الإجمالي (عند الاستلام)</span><span class="num">${money(o.total)} ج.م</span></div></div>
+<h5>ابعت للعميل على واتساب</h5>
+<div class="row"><a class="btn wa sm" target="_blank" rel="noopener" href="${waLink(o.phone,custMsg(o,'confirmed'))}">رسالة التأكيد + الكود</a><a class="btn wa sm" target="_blank" rel="noopener" href="${waLink(o.phone,custMsg(o,'shipped'))}">رسالة الشحن</a><a class="btn sm" target="_blank" rel="noopener" href="${waLink(o.phone,custMsg(o,''))}">محادثة</a></div>
+${cust?`<div style="margin-top:12px"><button class="btn sm" type="button" id="toCust">ملف العميل ${esc(cust.code)}</button></div>`:''}
+<div class="hist"><b>السجل</b>${(o.history||[]).slice().reverse().map(h=>`<div><span>${ST[h.s]||h.s}</span><span>${fmtDate(h.t)}</span></div>`).join('')}</div>
+<div style="margin-top:16px"><button class="btn sm" type="button" id="delO" style="border-color:#d8402f;color:#d8402f">امسح الأوردر</button></div>`;
+$('dBody').querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>setStatus(o.no,b.dataset.s)));
+if(cust) $('toCust').addEventListener('click',()=>openCustomer(cust.phone));
+$('delO').addEventListener('click',()=>askDelete(o));
+showDrawer();
+}
+function askDelete(o){
+const box=$('delO').parentElement;
+box.innerHTML=`<div class="msg err">متأكد؟ الأوردر ${esc(o.no)} هيتمسح نهائي${o.stockApplied?' والكميات هترجع للمخزون':''}.</div><div class="row"><button class="btn sm" type="button" id="delYes" style="border-color:#d8402f;color:#d8402f">أيوه امسح</button><button class="btn sm" type="button" id="delNo">لا</button></div>`;
+$('delNo').addEventListener('click',()=>openOrder(o.no));
+$('delYes').addEventListener('click',async()=>{ try{
+if(o.stockApplied) await applyStock(o,+1);
+await db.doc('orders/'+o.no).delete();
+const c=customers.find(c=>c.phone===o.phone); if(c) await db.doc('customers/'+c.phone).set({...c,orders:c.orders.filter(n=>n!==o.no)});
+toast('الأوردر اتمسح'); closeDrawer(); }catch(e){ toast('حصلت مشكلة – جرّب تاني'); } });
+}
+async function applyStock(o,dir){ // dir=-1 خصم، +1 رجوع
+const byKey={}; o.items.forEach(i=>{const k=i.pid+'.'+i.ck;(byKey[k]=byKey[k]||{})[i.sz]=((byKey[k]||{})[i.sz]||0)+i.q;});
+for(const [k,sz] of Object.entries(byKey)){ const cur={...(stock[k]||{})}; Object.entries(sz).forEach(([z,q])=>cur[z]=Math.max(0,(cur[z]||0)+dir*q)); await db.doc('stock/'+k).set(cur); }
+}
+async function setStatus(no,s){
+const o=orders.find(x=>x.no===no); const msg=$('stMsg'); if(!o){ msg.textContent='الأوردر مش موجود.'; msg.className='msg err'; return; } if(o.status===s) return;
+msg.textContent='بيتحفظ...'; msg.className='msg';
+try{
+const want=APPLIED.has(s); let stockApplied=o.stockApplied;
+if(want&&!o.stockApplied){ await applyStock(o,-1); stockApplied=true; }
+if(!want&&o.stockApplied){ await applyStock(o,+1); stockApplied=false; }
+const now=Date.now(); await db.doc('orders/'+no).update({status:s,updatedAt:now,stockApplied,history:[...(o.history||[]),{s,t:now}]});
+toast(`الأوردر ${no}: ${ST[s]}${want&&!o.stockApplied?' – الكميات اتخصمت من المخزون':''}${!want&&o.stockApplied?' – الكميات رجعت للمخزون':''}`);
+}catch(e){ const m2=$('stMsg')||msg; m2.textContent='ماتحفظش – جرّب تاني. ('+(e&&(e.code||e.message)||e)+')'; m2.className='msg err'; }
+}
+function showDrawer(){ $('scrim').classList.add('on'); $('drawer').classList.add('on'); setTimeout(()=>$('dClose').focus(),50); }
+function closeDrawer(){ $('scrim').classList.remove('on'); $('drawer').classList.remove('on'); openNo=null; if(location.hash) history.replaceState(null,'',location.pathname+location.search); }
+$('dClose').addEventListener('click',closeDrawer); $('scrim').addEventListener('click',closeDrawer);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+function route(){ const h=location.hash.slice(1); if(h.startsWith('o-')&&ready.o&&ready.c) openOrder(h.slice(2)); }
+addEventListener('hashchange',route);
+/* ---------- العملاء ---------- */
+function renderCustomers(){
+const q=$('cSearch').value.trim().toLowerCase();
+const rows=customers.filter(c=>!q||[c.code,c.name,c.phone,c.gov].some(v=>String(v||'').toLowerCase().includes(q))).map(c=>{const os=orders.filter(o=>o.phone===c.phone);return {c,n:os.length,spent:os.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+o.total,0),last:Math.max(0,...os.map(o=>o.createdAt))};}).sort((a,b)=>b.last-a.last);
+$('cRows').innerHTML=rows.length?rows.map(({c,n,spent,last})=>`<tr class="click" data-p="${esc(c.phone)}" tabindex="0"><td data-l="الكود"><span class="code">${esc(c.code)}</span></td><td data-l="الاسم">${esc(c.name)}</td><td data-l="الموبايل" dir="ltr" style="text-align:right">${esc(c.phone)}</td><td data-l="المحافظة">${esc(c.gov)}</td><td data-l="الأوردرات">${n}</td><td data-l="إجمالي المشتريات" class="num">${money(spent)}</td><td data-l="آخر أوردر">${last?fmtDate(last):'–'}</td></tr>`).join('')
+:`<tr><td colspan="7" class="empty">${customers.length?'مفيش نتايج.':'لسه مفيش عملاء – كل عميل بياخد كود أول ما تحفظ أول أوردر ليه.'}</td></tr>`;
+$('cRows').querySelectorAll('tr.click').forEach(r=>{const go=()=>openCustomer(r.dataset.p);r.addEventListener('click',go);r.addEventListener('keydown',e=>{if(e.key==='Enter')go();});});
+}
+$('cSearch').addEventListener('input',renderCustomers);
+function openCustomer(phone){
+const c=customers.find(x=>x.phone===phone); if(!c) return; const os=orders.filter(o=>o.phone===phone).sort((a,b)=>b.createdAt-a.createdAt);
+const spent=os.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+o.total,0);
+$('dTitle').innerHTML=`عميل <span class="code">${esc(c.code)}</span>`;
+$('dBody').innerHTML=`<dl class="kv"><dt>الاسم</dt><dd>${esc(c.name)}</dd><dt>الموبايل</dt><dd dir="ltr" style="text-align:right">${esc(c.phone)}</dd><dt>المحافظة</dt><dd>${esc(c.gov)}</dd><dt>آخر عنوان</dt><dd>${esc(c.addr)}</dd><dt>أول أوردر</dt><dd>${fmtDate(c.firstAt)}</dd><dt>الأوردرات</dt><dd>${os.length}</dd><dt>إجمالي المشتريات</dt><dd>${money(spent)} ج.م</dd></dl>
+<div class="row"><a class="btn wa sm" target="_blank" rel="noopener" href="${waLink(c.phone,`أهلاً ${c.name}، معاك HIMA STORE.`)}">كلّمه على واتساب</a></div>
+<h5>أوردراته</h5><div class="items">${os.map(o=>`<div class="click" data-no="${esc(o.no)}" style="cursor:pointer"><span><span class="code">${esc(o.no)}</span> · ${fmtDate(o.createdAt)}</span><span><span class="pill s-${o.status}">${ST[o.status]}</span> <span class="num">${money(o.total)}</span></span></div>`).join('')}</div>`;
+$('dBody').querySelectorAll('[data-no]').forEach(d=>d.addEventListener('click',()=>{location.hash='o-'+d.dataset.no;openOrder(d.dataset.no);}));
+showDrawer();
+}
+/* ---------- المخزون ---------- */
+function renderStock(){
+$('sRows').innerHTML=CATALOG.map(p=>p.colors.map(([k,n,hex])=>{const s=stock[p.id+'.'+k]||{};const tot=SIZES.reduce((a,z)=>a+(s[z]||0),0);
+return `<tr><td>${esc(p.ar)}</td><td><span class="sw" style="background:${hex}"></span>${esc(n)}</td>${SIZES.map(z=>{const v=s[z]||0;return `<td><input type="number" min="0" inputmode="numeric" data-k="${p.id}.${k}" data-z="${z}" value="${v}" class="${v===0?'zero':v<=2?'low':''}" aria-label="${esc(p.ar)} ${esc(n)} ${z}"></td>`;}).join('')}<td class="num">${tot===0?'<span class="pill s-new">SOLD OUT</span>':tot}</td></tr>`;}).join('')).join('');
+$('sRows').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',async()=>{
+const k=inp.dataset.k,z=inp.dataset.z,v=Math.max(0,parseInt(inp.value)||0); const cur={...(stock[k]||{})}; if(cur[z]===v) return; cur[z]=v;
+try{ await db.doc('stock/'+k).set(cur); toast('اتحفظ'); }catch(e){ toast('ماتحفظش – جرّب تاني'); }
+}));
+}
+$('copyStock').addEventListener('click',async()=>{
+const out={}; CATALOG.forEach(p=>p.colors.forEach(([k])=>{out[p.id+'.'+k]=stock[p.id+'.'+k]||{};}));
+const txt='مخزون HIMA STORE:\n'+JSON.stringify(out);
+try{ await navigator.clipboard.writeText(txt); $('stockMsg').textContent='اتنسخ – ابعته لـ Claude يحدّث الموقع (أو قوله "حدّث المخزون من اللوحة").'; $('stockMsg').className='msg ok'; }
+catch(e){ $('stockMsg').textContent='النسخ ماشتغلش – قول لـ Claude "حدّث المخزون من اللوحة" وهو هيقراه من هنا.'; $('stockMsg').className='msg'; }
+});
+/* ---------- الأرقام ---------- */
+function renderKpis(){
+const now=new Date(), d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(), m0=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+const live=orders.filter(o=>o.status!=='cancelled');
+const nNew=orders.filter(o=>o.status==='new').length;
+$('kNew').textContent=nNew; $('kOpen').textContent=orders.filter(o=>['new','confirmed','shipped'].includes(o.status)).length;
+$('kToday').textContent=money(live.filter(o=>o.createdAt>=d0).reduce((s,o)=>s+o.total,0));
+$('kMonth').textContent=money(live.filter(o=>o.createdAt>=m0).reduce((s,o)=>s+o.total,0));
+$('tNew').hidden=!nNew; $('tNew').textContent=nNew;
+}
+function renderAll(){ renderKpis(); renderOrders(); renderCustomers(); renderStock(); if(openNo&&$('drawer').classList.contains('on')&&orders.some(o=>o.no===openNo)) openOrder(openNo); }
+/* ---------- تشغيل ---------- */
+let unsubs=[];
+async function loadCatalog(){ try{ const d=await (await fetch('../products.json?x='+Date.now())).json(); CATALOG=d.products.map(p=>({id:p.id,ar:p.ar,name:p.name,price:p.price,colors:p.colors.map(c=>[c.key,c.name,c.bg])})); SEED=d.products; if(d.shipping) SHIP=d.shipping; }catch(e){} }
+async function assignCodes(){ // أوردرات جاية من الموقع من غير كود عميل
+if(assigning) return; assigning=true;
+try{
+for(const o of orders.filter(o=>!o.custCode)){
+let cust=customers.find(c=>c.phone===o.phone); const now=Date.now();
+if(!cust){ const code=await nextCustCode(); cust={code,name:o.name,phone:o.phone,gov:o.gov,addr:o.addr,firstAt:o.createdAt||now,orders:[]}; customers.push(cust); }
+const sub=o.items.reduce((s,i)=>{const p=findP(i.pid);return s+(p?p.price:i.price)*i.q;},0);
+await db.doc('orders/'+o.no).update({custCode:cust.code,createdAt:o.createdAt||now,updatedAt:now,history:o.history||[{s:'new',t:o.createdAt||now}],stockApplied:false,priceCheck:sub===o.subtotal});
+if(!cust.orders.includes(o.no)) await db.doc('customers/'+o.phone).set({...cust,name:o.name||cust.name,gov:o.gov||cust.gov,addr:o.addr||cust.addr,orders:[...cust.orders,o.no],lastAt:now});
+}
+}catch(e){ console.log('assign',e); }
+assigning=false;
+}
+let assigning=false, SEED=null, seeded=false;
+async function seedStock(){ // أول مرة: نسخ الكميات من الموقع لقاعدة البيانات
+if(seeded||!SEED||Object.keys(stock).length) return; seeded=true;
+try{ for(const p of SEED) for(const c of p.colors) await db.doc('stock/'+p.id+'.'+c.key).set({S:c.stock.S||0,M:c.stock.M||0,L:c.stock.L||0,XL:c.stock.XL||0,XXL:c.stock.XXL||0}); toast('اتنقلت الكميات للمخزون'); }catch(e){ console.log('seed',e); }
+}
+function startData(){
+const done=()=>{ if(ready.o&&ready.c&&ready.s){ clearTimeout(loadT); $('conn').textContent='متصل ✓'; route(); assignCodes(); seedStock(); } };
+const fail=e=>{ $('conn').textContent='حصلت مشكلة في الاتصال بالبيانات.'; console.log(e); };
+unsubs.push(db.collection('orders').onSnapshot(s=>{orders=s.docs.map(d=>d.data());ready.o=true;renderAll();done();},fail));
+unsubs.push(db.collection('customers').onSnapshot(s=>{customers=s.docs.map(d=>d.data());ready.c=true;renderAll();done();},fail));
+unsubs.push(db.collection('stock').onSnapshot(s=>{stock={};s.docs.forEach(d=>stock[d.id]=d.data());ready.s=true;renderStock();done();},fail));
+}
+const loadT=setTimeout(()=>{ if(!(ready.o&&ready.c&&ready.s)) $('conn').textContent='البيانات لسه بتحمّل...'; },10000);
+$('lf').addEventListener('submit',async e=>{ e.preventDefault(); const m=$('lMsg'); m.className='msg'; m.textContent='بيدخل...'; $('lBtn').disabled=true;
+try{ await FB.signIn($('lEmail').value.trim(),$('lPass').value); $('lPass').value=''; m.textContent=''; }
+catch(err){ m.textContent=/invalid|wrong|user-not-found|credential/.test(err.code||'')?'الإيميل أو الباسورد غلط.':/too-many/.test(err.code||'')?'محاولات كتير – استنى شوية وجرّب تاني.':'مش قادر أدخل – اتأكد من النت وجرّب تاني.'; m.classList.add('err'); }
+finally{ $('lBtn').disabled=false; } });
+$('lReset').addEventListener('click',async()=>{ const em=$('lEmail').value.trim(), m=$('lMsg'); if(!em){ m.textContent='اكتب الإيميل الأول.'; m.className='msg err'; return; } try{ await FB.reset(em); m.textContent='بعتنالك إيميل فيه لينك تغيير الباسورد.'; m.className='msg ok'; }catch(e){ m.textContent='مش قادر أبعت الإيميل – جرّب تاني.'; m.className='msg err'; } });
+$('logout').addEventListener('click',()=>FB.signOut());
+function boot(){
+FB.onUser(async u=>{
+unsubs.forEach(f=>{try{f()}catch(e){}}); unsubs=[]; ready={o:false,c:false,s:false}; orders=[];customers=[];stock={};
+if(!u){ $('login').hidden=false; $('app').hidden=true; $('logout').hidden=true; $('conn').textContent=''; return; }
+$('login').hidden=true; $('app').hidden=false; $('logout').hidden=false; $('conn').textContent='بيحمّل...';
+db=FB.db; await loadCatalog(); renderAll(); startData();
+});
+}
+if(window.FB) boot(); else addEventListener('fb-ready',boot);
+}
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const app=initializeApp({apiKey:"AIzaSyBCOVuaD83doYy26FSzR_K2sn2YYTR35k4",authDomain:"hima-store-d9bc8.firebaseapp.com",projectId:"hima-store-d9bc8",storageBucket:"hima-store-d9bc8.firebasestorage.app",messagingSenderId:"229071799935",appId:"1:229071799935:web:4dc3f7ffe9a4e7edd5a14a"});
+const auth=getAuth(app), fs=getFirestore(app);
+setPersistence(auth,browserLocalPersistence).catch(()=>{});
+const conv=v=>v&&typeof v.toMillis==='function'?v.toMillis():v;
+const norm=d=>{const o={...d}; for(const k in o) o[k]=conv(o[k]); return o;};
+const wrapDoc=s=>({id:s.id,exists:s.exists(),data:()=>s.exists()?norm(s.data()):undefined});
+const D={
+doc:p=>{const r=doc(fs,p);return {get:async()=>wrapDoc(await getDoc(r)),set:d=>setDoc(r,d),update:d=>updateDoc(r,d),delete:()=>deleteDoc(r)};},
+collection:p=>({onSnapshot:(n,e)=>onSnapshot(collection(fs,p),s=>n({docs:s.docs.map(wrapDoc)}),e)})
+};
+window.FB={db:D,signIn:(e,p)=>signInWithEmailAndPassword(auth,e,p),signOut:()=>signOut(auth),reset:e=>sendPasswordResetEmail(auth,e),onUser:cb=>onAuthStateChanged(auth,cb)};
+window.dispatchEvent(new Event('fb-ready'));
+</script>
+</body>
+</html>
