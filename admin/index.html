@@ -277,7 +277,7 @@ $('dBody').innerHTML=`<div class="steps">${ORDER.map(s=>`<button type="button" c
 <div class="row" style="margin-top:12px"><button class="btn sm fill" type="button" id="invBtn">طباعة فاتورة</button>${cust?`<button class="btn sm" type="button" id="toCust">ملف العميل ${esc(cust.code)}</button>`:''}</div>
 <div class="hist"><b>السجل</b>${(o.history||[]).slice().reverse().map(h=>`<div><span>${ST[h.s]||h.s}</span><span>${fmtDate(h.t)}</span></div>`).join('')}</div>
 <div style="margin-top:16px"><button class="btn sm" type="button" id="delO" style="border-color:#d8402f;color:#d8402f">امسح الأوردر</button></div>`;
-$('dBody').querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>setStatus(o.no,b.dataset.s)));
+$('dBody').querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.s==='confirmed'&&o.status!=='confirmed') printInvoice(o); setStatus(o.no,b.dataset.s); }));
 if(cust) $('toCust').addEventListener('click',()=>openCustomer(cust.phone));
 $('invBtn').addEventListener('click',()=>printInvoice(o));
 $('delO').addEventListener('click',()=>askDelete(o));
@@ -314,7 +314,7 @@ const logo=document.getElementById('logo'); const vb=logo.getAttribute('viewBox'
 const ds=new Date(o.createdAt||Date.now()).toLocaleDateString('en-GB');
 const rows=o.items.map(i=>{const p=findP(i.pid);return `<tr><td>${esc(p?p.ar:i.pid)}<small>${esc(p?p.name:'')} · ${esc(colorName(p,i.ck))}</small></td><td>${esc(i.sz)}</td><td>${i.q}</td><td>${money(i.price)}</td><td>${money(i.price*i.q)}</td></tr>`;}).join('');
 const empty=Array(Math.max(0,4-o.items.length)).fill('<tr class="e"><td></td><td></td><td></td><td></td><td></td></tr>').join('');
-w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة ${esc(o.no)} – HIMA STORE</title>
+w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(o.no)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
 <style>@page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;font:13px/1.5 Cairo,Roboto,sans-serif;color:#000;background:#fff}
 .inv{max-width:640px;margin:0 auto;padding:16px;transform-origin:top center}.hd{background:#000;color:#fff;display:flex;justify-content:center;padding:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hd svg{width:150px;height:auto}
@@ -330,7 +330,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid 
 <table><thead><tr><th>ITEM</th><th>SIZE</th><th>QTY</th><th>PRICE</th><th>TOTAL</th></tr></thead><tbody>${rows}${empty}
 <tr class="tot"><td colspan="4">المنتجات</td><td>${money(o.subtotal)}</td></tr><tr class="tot"><td colspan="4">الشحن</td><td>${money(o.shipping)}</td></tr><tr class="tot grand"><td colspan="4">الإجمالي (ج.م) – الدفع عند الاستلام</td><td>${money(o.total)}</td></tr></tbody></table>
 <div id="qr"></div><div class="ft">THANK YOU FOR SHOPPING WITH US<p>hima-store.github.io · واتساب 01060708054</p>DESIGNED IN EGYPT</div>
-<div class="no-print"><button onclick="print()" style="font:700 15px Cairo;padding:10px 26px;border:0;border-radius:999px;background:#000;color:#fff;cursor:pointer">اطبع</button></div></div>
+<div class="no-print"><p style="font:14px/1.6 Cairo,sans-serif;margin:0 0 10px">من نافذة الطباعة اختار <b>Save as PDF / حفظ كـ PDF</b> – الملف هيتحفظ باسم ${esc(o.no)}.pdf – وابعته للعميل مع رسالة التأكيد.</p><button onclick="print()" style="font:700 15px Cairo;padding:10px 26px;border:0;border-radius:999px;background:#000;color:#fff;cursor:pointer">اطبع</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
 <script>try{new QRCode(document.getElementById('qr'),{text:'https://hima-store.github.io',width:168,height:168})}catch(e){}function fit(){const v=document.querySelector('.inv');v.style.zoom=1;const h=v.getBoundingClientRect().height, H=1040;if(h>H)v.style.zoom=(H/h).toFixed(3);}(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>{fit();setTimeout(()=>print(),200)},500));<\/script></body></html>`);
 w.document.close();
