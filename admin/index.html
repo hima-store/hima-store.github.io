@@ -30,8 +30,8 @@ header{background:#0f0f0f;color:#f1efea}
 .hd span{opacity:.7;font-weight:600}
 .sp{flex:1}
 .status{font-size:13px;opacity:.75}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi.got{background:var(--ink);color:var(--bg);border-color:var(--ink)}.kpi.got span{color:inherit;opacity:.75}
 .kpi b{display:block;font:900 clamp(26px,3vw,36px)/1.1 Roboto,sans-serif;direction:ltr;text-align:right}
 .kpi span{font-size:13px;color:var(--muted);font-weight:700}
 .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
@@ -120,8 +120,10 @@ table{font-size:13px}
 <section class="kpis" aria-label="ملخص">
 <div class="kpi"><span>أوردرات جديدة</span><b id="kNew">–</b></div>
 <div class="kpi"><span>أوردرات مفتوحة</span><b id="kOpen">–</b></div>
-<div class="kpi"><span>مبيعات النهارده (ج.م)</span><b id="kToday">–</b></div>
-<div class="kpi"><span>مبيعات الشهر (ج.م)</span><b id="kMonth">–</b></div>
+<div class="kpi"><span>طلبات النهارده (ج.م)</span><b id="kToday">–</b></div>
+<div class="kpi"><span>طلبات الشهر (ج.م)</span><b id="kMonth">–</b></div>
+<div class="kpi got"><span>اتحصّل النهارده (ج.م)</span><b id="kGotToday">–</b></div>
+<div class="kpi got"><span>اتحصّل الشهر (ج.م)</span><b id="kGotMonth">–</b></div>
 </section>
 <nav class="tabs" role="tablist">
 <button role="tab" aria-selected="true" data-t="orders">الأوردرات<b id="tNew" hidden></b></button>
@@ -383,6 +385,9 @@ const nNew=orders.filter(o=>o.status==='new').length;
 $('kNew').textContent=nNew; $('kOpen').textContent=orders.filter(o=>['new','confirmed','shipped'].includes(o.status)).length;
 $('kToday').textContent=money(live.filter(o=>o.createdAt>=d0).reduce((s,o)=>s+o.total,0));
 $('kMonth').textContent=money(live.filter(o=>o.createdAt>=m0).reduce((s,o)=>s+o.total,0));
+const got=orders.filter(o=>o.status==='delivered').map(o=>{const h=(o.history||[]).filter(h=>h.s==='delivered').pop();return {t:h?h.t:(o.updatedAt||o.createdAt),v:o.total};});
+$('kGotToday').textContent=money(got.filter(g=>g.t>=d0).reduce((s,g)=>s+g.v,0));
+$('kGotMonth').textContent=money(got.filter(g=>g.t>=m0).reduce((s,g)=>s+g.v,0));
 $('tNew').hidden=!nNew; $('tNew').textContent=nNew;
 }
 function renderAll(){ renderKpis(); renderOrders(); renderCustomers(); renderStock(); if(openNo&&$('drawer').classList.contains('on')&&orders.some(o=>o.no===openNo)) openOrder(openNo); }
