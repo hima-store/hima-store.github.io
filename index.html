@@ -16,6 +16,7 @@
 :root{--chrome:#f4f2ee;--chromeink:#111;--panel:#f7f5f1;--panelink:#141414;--muted:#6f6b64;--line:#ddd8cf;--rack:#ece9e2;--rackink:#111;--sbg:#ddd;--sink:#111;--sname:rgba(255,255,255,.92)}
 html[data-mode=dark]{--chrome:#0c0c0c;--chromeink:#f2f0eb;--panel:#141414;--panelink:#f2f0eb;--muted:#9b978f;--line:#2a2a2a;--rack:#111;--rackink:#f2f0eb}
 html[data-mode=mixed]{--chrome:#0c0c0c;--chromeink:#f2f0eb;--panel:#141414;--panelink:#f2f0eb;--muted:#9b978f;--line:#2a2a2a;--rack:#ece9e2;--rackink:#111}
+html,body{overflow-x:hidden}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{font:16px/1.6 Cairo,system-ui,sans-serif;background:var(--chrome);color:var(--chromeink);overflow-x:clip}
@@ -118,8 +119,8 @@ footer{padding:16px 40px;color:var(--muted);font-size:13px;display:flex;gap:8px 
 /* ---- الأدراج ---- */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
 .scrim.on{opacity:1;pointer-events:auto}
-.panel{position:fixed;inset-block:0;inset-inline-end:0;width:min(460px,100%);background:var(--panel);color:var(--panelink);z-index:50;transform:translateX(-105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.25)}
-.panel.on{transform:none}
+.panel{position:fixed;inset-block:0;inset-inline-end:0;width:min(460px,100%);background:var(--panel);color:var(--panelink);z-index:50;transform:translateX(-105%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s .38s;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.25)}
+.panel.on{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 .ph{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
 .ph h4{margin:0;font-size:20px;font-weight:800}
 .close{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;font-size:20px}
@@ -453,7 +454,7 @@ function renderCart(){
       row.querySelector('[data-a=rm]').addEventListener('click',()=>{cart.splice(i,1);saveCart();renderCart();});
       row.querySelector('[data-a=size]').addEventListener('change',e=>{ const z=e.target.value, l=cart[i]; const j=cart.findIndex((x,k)=>k!==i&&x.pid===l.pid&&x.ck===l.ck&&x.sz===z); const a=avail(l.pid,l.ck,z,i); if(j>=0){ cart[j].q=Math.min(cart[j].q+l.q,cart[j].q+a); cart.splice(i,1);} else { l.sz=z; l.q=Math.min(l.q,a); } validateCart(); saveCart(); renderCart(); });
     });
-    $('toCheckout').addEventListener('click',()=>{step='form';renderCart();});
+    $('toCheckout').addEventListener('click',()=>{step='form';orderNo=newOrderNo();renderCart();});
   } else {
     $('cTitle').textContent='بيانات التوصيل';
     body.innerHTML=`<button class="back" type="button" id="backCart">← رجوع للسلة</button>
@@ -470,7 +471,7 @@ function renderCart(){
     Object.entries(ids).forEach(([k,id])=>$(id).addEventListener('input',()=>{form[k]=$(id).value;store.set('7abbo-form',form);updMsg();}));
     $('send').addEventListener('click',e=>{
       const bad=check(); if(bad){ e.preventDefault(); $('fMsg').textContent=bad; $('fMsg').classList.add('err'); return; }
-      $('fMsg').classList.remove('err'); $('fMsg').textContent='اتفتحت محادثة واتساب – اضغط إرسال هناك عشان الطلب يوصل.';
+      $('fMsg').classList.remove('err'); $('fMsg').innerHTML='اتفتحت محادثة واتساب – اضغط إرسال هناك عشان الطلب يوصل. <button type="button" class="back" id="doneBtn">بعت الطلب؟ فضّي السلة</button>'; $('doneBtn').addEventListener('click',()=>{cart=[];orderNo=null;saveCart();step='cart';renderCart();toast('شكراً! طلبك وصلنا وهنكلمك للتأكيد.');});
     });
     updMsg();
   }
@@ -484,9 +485,14 @@ function check(){
   if(form.addr.trim().length<8){ $('fAddr').classList.add('bad'); return 'اكتب العنوان بالتفصيل.'; }
   return '';
 }
+const ADMIN='https://claude.ai/artifact/MjhGY4NqaxScjCbs6fv9zu';
+let orderNo=null;
+function newOrderNo(){ const d=new Date(); return '7A-'+String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+'-'+String(Math.floor(100+Math.random()*900)); }
 function buildMsg(){
+  if(!orderNo) orderNo=newOrderNo();
   const sub=subtotal(), lines=cart.map((l,i)=>{ const p=findP(l.pid), c=colorOf(p,l.ck); return `${i+1}) ${p.ar} – ${p.name} ${c.name}\n   المقاس: ${l.sz} | العدد: ${l.q} | السعر: ${money(p.price*l.q)}`; });
-  return ['طلب جديد من موقع 7ABBO','━━━━━━━━━━',...lines,'━━━━━━━━━━',`المنتجات: ${money(sub)}`,`الشحن: ${money(D.shipping)}`,`الإجمالي: ${money(sub+D.shipping)}`,'الدفع: عند الاستلام','━━━━━━━━━━',`الاسم: ${form.name.trim()}`,`الموبايل: ${form.phone.trim()}`,`المحافظة: ${form.gov}`,`العنوان: ${form.addr.trim()}`].concat(form.notes.trim()?[`ملاحظات: ${form.notes.trim()}`]:[]).join('\n');
+  const ref=cart.map(l=>`${l.pid}.${l.ck}.${l.sz}.${l.q}`).join(',');
+  return ['طلب جديد من موقع 7ABBO',`رقم الطلب: ${orderNo}`,'━━━━━━━━━━',...lines,'━━━━━━━━━━',`المنتجات: ${money(sub)}`,`الشحن: ${money(D.shipping)}`,`الإجمالي: ${money(sub+D.shipping)}`,'الدفع: عند الاستلام','━━━━━━━━━━',`الاسم: ${form.name.trim()}`,`الموبايل: ${form.phone.trim()}`,`المحافظة: ${form.gov}`,`العنوان: ${form.addr.trim().replace(/\n+/g,' ')}`].concat(form.notes.trim()?[`ملاحظات: ${form.notes.trim().replace(/\n+/g,' ')}`]:[]).concat(['━━━━━━━━━━',`متابعة الطلب (للمحل): ${ADMIN}#o-${orderNo}`,`ref: 7ABBO|v1|${orderNo}|${ref}`]).join('\n');
 }
 function updMsg(){ const m=buildMsg(); $("msgPrev").textContent=m; $('send').href=`https://wa.me/${D.whatsapp}?text=${encodeURIComponent(m)}`; }
 $('cartBtn').addEventListener('click',()=>{ validateCart(); saveCart(); step='cart'; renderCart(); openPanel($('cart')); });
@@ -536,7 +542,7 @@ function renderGrid(){
 
 /* ---------- تشغيل ---------- */
 setMode(store.get('7abbo-mode','light'));
-fetch('data/products.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(data=>{
+fetch('products.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(data=>{
   D=data; cart=store.get('7abbo-cart',[]); validateCart(); buildSlides(); renderCats(); show(0,1); renderChips(); $('shipTxt').textContent=money(D.shipping); saveCart();
   D.products.forEach(p=>p.colors.forEach(c=>{const i=new Image();i.src=c.img;}));
 }).catch(()=>{ $('pname').textContent='مش قادر أحمّل المنتجات – جرّب تعمل تحديث للصفحة.'; });
