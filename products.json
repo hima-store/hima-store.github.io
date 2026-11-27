@@ -1,0 +1,36 @@
+{
+  "_note": "بيانات مؤقتة للتجربة: الأسعار والكميات أمثلة. الكمية لكل مقاس – لما تبقى 0 المقاس يتقفل، ولو كل المقاسات 0 يظهر SOLD OUT.",
+  "shipping": 70,
+  "whatsapp": "201060708054",
+  "currency": "ج.م",
+  "categories": [
+    {"id": "hoodies", "name": "هوديز"},
+    {"id": "tees", "name": "تيشيرتات"},
+    {"id": "pants", "name": "سويت بانتس"}
+  ],
+  "products": [
+    {"id": "heavy-hoodie", "cat": "hoodies", "name": "Heavy Hoodie", "ar": "هودي تقيل", "material": "قطن مبطّن · قَصّة Oversized", "price": 850,
+     "colors": [
+      {"key": "tangerine", "name": "Tangerine", "img": "img/hoodie-tangerine.webp", "bg": "#ef8a3e", "dark": "#2c1608", "ink": "#ffffff", "stock": {"S": 3, "M": 5, "L": 4, "XL": 2, "XXL": 1}},
+      {"key": "royal", "name": "Royal", "img": "img/hoodie-royal.webp", "bg": "#3159d6", "dark": "#0c1533", "ink": "#ffffff", "stock": {"S": 0, "M": 2, "L": 3, "XL": 1, "XXL": 0}},
+      {"key": "black", "name": "Onyx", "img": "img/hoodie-black.webp", "bg": "#d8d4cb", "dark": "#121212", "ink": "#151515", "stock": {"S": 4, "M": 6, "L": 6, "XL": 3, "XXL": 2}},
+      {"key": "olive", "name": "Olive", "img": "img/hoodie-olive.webp", "bg": "#8b976e", "dark": "#191e12", "ink": "#ffffff", "stock": {"S": 1, "M": 2, "L": 0, "XL": 2, "XXL": 0}},
+      {"key": "sand", "name": "Sand", "img": "img/hoodie-sand.webp", "bg": "#e2d2b3", "dark": "#272116", "ink": "#2a2118", "stock": {"S": 0, "M": 0, "L": 0, "XL": 0, "XXL": 0}}
+     ]},
+    {"id": "boxy-tee", "cat": "tees", "name": "Boxy Tee", "ar": "تيشيرت بوكسي", "material": "قطن تقيل · أكمام نازلة", "price": 450,
+     "colors": [
+      {"key": "pink", "name": "Rose", "img": "img/tee-pink.webp", "bg": "#e7a1a4", "dark": "#2b1416", "ink": "#ffffff", "stock": {"S": 2, "M": 4, "L": 4, "XL": 3, "XXL": 1}},
+      {"key": "offwhite", "name": "Bone", "img": "img/tee-offwhite.webp", "bg": "#bfb8a7", "dark": "#141414", "ink": "#ffffff", "stock": {"S": 5, "M": 8, "L": 8, "XL": 4, "XXL": 2}},
+      {"key": "black", "name": "Onyx", "img": "img/tee-black.webp", "bg": "#d8d4cb", "dark": "#121212", "ink": "#151515", "stock": {"S": 3, "M": 7, "L": 6, "XL": 3, "XXL": 0}},
+      {"key": "sage", "name": "Sage", "img": "img/tee-sage.webp", "bg": "#b6c3aa", "dark": "#161d14", "ink": "#1c2619", "stock": {"S": 0, "M": 1, "L": 2, "XL": 0, "XXL": 0}}
+     ]},
+    {"id": "jogger", "cat": "pants", "name": "Cuffed Jogger", "ar": "سويت بانتس", "material": "قطن فليس · رِجل بأستك", "price": 650,
+     "colors": [
+      {"key": "grey", "name": "Heather", "img": "img/pants-grey.webp", "bg": "#cfcfcb", "dark": "#121212", "ink": "#151515", "stock": {"S": 3, "M": 5, "L": 5, "XL": 2, "XXL": 1}},
+      {"key": "black", "name": "Onyx", "img": "img/pants-black.webp", "bg": "#dedad2", "dark": "#0f0f0f", "ink": "#151515", "stock": {"S": 2, "M": 4, "L": 4, "XL": 2, "XXL": 1}},
+      {"key": "navy", "name": "Navy", "img": "img/pants-navy.webp", "bg": "#8d9fc3", "dark": "#0d1424", "ink": "#ffffff", "stock": {"S": 0, "M": 3, "L": 2, "XL": 1, "XXL": 0}},
+      {"key": "mocha", "name": "Mocha", "img": "img/pants-mocha.webp", "bg": "#b6987f", "dark": "#1e1610", "ink": "#ffffff", "stock": {"S": 1, "M": 2, "L": 2, "XL": 1, "XXL": 0}}
+     ]}
+  ],
+  "bestSellers": ["heavy-hoodie:black", "boxy-tee:offwhite", "heavy-hoodie:tangerine", "jogger:grey", "boxy-tee:black", "jogger:black", "heavy-hoodie:royal"]
+}
