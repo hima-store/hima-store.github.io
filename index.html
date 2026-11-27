@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>7ABBO – متجر</title>
+<title>HIMA STORE – متجر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -204,7 +204,7 @@ footer{padding:16px 40px;color:var(--muted);font-size:13px;display:flex;gap:8px 
 
 <div class="app">
   <aside class="side">
-    <a class="brand" href="#top" aria-label="7ABBO">7ABBO</a>
+    <a class="brand" href="#top" aria-label="HIMA STORE">HIMA STORE</a>
     <div class="modes" role="group" aria-label="شكل الموقع">
       <button type="button" data-m="light">فاتح</button>
       <button type="button" data-m="dark">غامق</button>
@@ -256,12 +256,12 @@ footer{padding:16px 40px;color:var(--muted);font-size:13px;display:flex;gap:8px 
     </section>
 
     <section class="foot">
-      <div><span class="big">7ABBO</span><p>ملابس شبابي رجالي · Streetwear</p></div>
+      <div><span class="big">HIMA STORE</span><p>ملابس شبابي رجالي · Streetwear</p></div>
       <div><h6>إزاي تطلب؟</h6><p>اختار القطعة والمقاس ← أضف للسلة ← اكتب بياناتك ← ابعت الطلب على واتساب.</p></div>
       <div><h6>الدفع والشحن</h6><p>الدفع عند الاستلام · شحن لكل مصر بـ <span id="shipTxt"></span><br>واتساب: <a href="https://wa.me/201060708054" target="_blank" rel="noopener" dir="ltr">01060708054</a></p></div>
     </section>
     <footer>
-      <span>© 7ABBO</span>
+      <span>© HIMA STORE</span>
       <span>صور وأسعار وكميات مؤقتة للتجربة</span>
     </footer>
   </main>
@@ -311,7 +311,7 @@ function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on')
 
 /* ---------- الأشكال الثلاثة ---------- */
 const modeBtns=[...document.querySelectorAll('.modes button')];
-function setMode(m){ root.dataset.mode=m; modeBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m)); store.set('7abbo-mode',m); if(D){ paintStage(); renderGrid(); } }
+function setMode(m){ root.dataset.mode=m; modeBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m)); store.set('hima-mode',m); if(D){ paintStage(); renderGrid(); } }
 modeBtns.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
 
 /* ---------- بيانات ---------- */
@@ -423,8 +423,8 @@ $('dAdd').addEventListener('click',()=>{
 });
 
 /* ---------- السلة والحساب ---------- */
-let step='cart', form=store.get('7abbo-form',{name:'',phone:'',gov:'',addr:'',notes:''});
-function saveCart(){ store.set('7abbo-cart',cart); const n=cart.reduce((s,l)=>s+l.q,0); $('badge').textContent=n; $('badge').classList.toggle('on',n>0); renderGrid(); }
+let step='cart', form=store.get('hima-form',{name:'',phone:'',gov:'',addr:'',notes:''});
+function saveCart(){ store.set('hima-cart',cart); const n=cart.reduce((s,l)=>s+l.q,0); $('badge').textContent=n; $('badge').classList.toggle('on',n>0); renderGrid(); }
 function validateCart(){ // لو الكمية اتغيرت في البيانات
   cart=cart.filter(l=>{ const p=findP(l.pid); return p&&colorOf(p,l.ck); });
   cart.forEach((l,i)=>{ const a=avail(l.pid,l.ck,l.sz,i); l.over=l.q>a; if(l.q>a) l.q=a; });
@@ -468,10 +468,20 @@ function renderCart(){
     foot.innerHTML=`<div class="msg" id="fMsg" style="margin:0 0 8px"></div><a class="btn wa wide" id="send" href="#" target="_blank" rel="noopener"><svg width="22" height="22"><use href="#wa"/></svg>ابعت الطلب على واتساب</a>`;
     $('backCart').addEventListener('click',()=>{step='cart';renderCart();});
     const ids={name:'fName',phone:'fPhone',gov:'fGov',addr:'fAddr',notes:'fNotes'};
-    Object.entries(ids).forEach(([k,id])=>$(id).addEventListener('input',()=>{form[k]=$(id).value;store.set('7abbo-form',form);updMsg();}));
-    $('send').addEventListener('click',e=>{
-      const bad=check(); if(bad){ e.preventDefault(); $('fMsg').textContent=bad; $('fMsg').classList.add('err'); return; }
-      $('fMsg').classList.remove('err'); $('fMsg').innerHTML='اتفتحت محادثة واتساب – اضغط إرسال هناك عشان الطلب يوصل. <button type="button" class="back" id="doneBtn">بعت الطلب؟ فضّي السلة</button>'; $('doneBtn').addEventListener('click',()=>{cart=[];orderNo=null;saveCart();step='cart';renderCart();toast('شكراً! طلبك وصلنا وهنكلمك للتأكيد.');});
+    Object.entries(ids).forEach(([k,id])=>$(id).addEventListener('input',()=>{form[k]=$(id).value;store.set('hima-form',form);updMsg();}));
+    $('send').addEventListener('click',async e=>{
+      e.preventDefault();
+      const bad=check(); if(bad){ $('fMsg').textContent=bad; $('fMsg').classList.add('err'); return; }
+      const btn=$('send'); if(btn.dataset.busy) return; btn.dataset.busy='1'; $('fMsg').classList.remove('err'); $('fMsg').textContent='بنسجّل طلبك...';
+      const win=window.open('about:blank','_blank');
+      for(let k=0;k<3;k++){
+        const o={no:orderNo,items:cart.map(l=>({pid:l.pid,ck:l.ck,sz:l.sz,q:l.q,price:findP(l.pid).price})),name:form.name.trim(),phone:form.phone.replace(/\D/g,''),gov:form.gov,addr:form.addr.trim(),notes:form.notes.trim(),subtotal:subtotal(),shipping:D.shipping,total:subtotal()+D.shipping,status:'new',source:'site'};
+        try{ if(!window.himaFB) break; await Promise.race([window.himaFB.saveOrder(o),new Promise((_,r)=>setTimeout(()=>r('t'),7000))]); break; }
+        catch(err){ if(err==='t') break; orderNo=newOrderNo(); updMsg(); }
+      }
+      updMsg(); const url=$('send').href; delete btn.dataset.busy;
+      if(win&&!win.closed){ win.location.href=url; } else { location.href=url; }
+      $('fMsg').innerHTML='اتفتحت محادثة واتساب – اضغط إرسال هناك عشان الطلب يوصل. <button type="button" class="back" id="doneBtn">بعت الطلب؟ فضّي السلة</button>'; $('doneBtn').addEventListener('click',()=>{cart=[];orderNo=null;saveCart();step='cart';renderCart();toast('شكراً! طلبك وصلنا وهنكلمك للتأكيد.');});
     });
     updMsg();
   }
@@ -485,14 +495,14 @@ function check(){
   if(form.addr.trim().length<8){ $('fAddr').classList.add('bad'); return 'اكتب العنوان بالتفصيل.'; }
   return '';
 }
-const ADMIN='https://claude.ai/artifact/MjhGY4NqaxScjCbs6fv9zu';
+const ADMIN='https://hima-store.github.io/admin/';
 let orderNo=null;
-function newOrderNo(){ const d=new Date(); return '7A-'+String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+'-'+String(Math.floor(100+Math.random()*900)); }
+function newOrderNo(){ const d=new Date(); return 'HS-'+String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+'-'+String(Math.floor(100+Math.random()*900)); }
 function buildMsg(){
   if(!orderNo) orderNo=newOrderNo();
   const sub=subtotal(), lines=cart.map((l,i)=>{ const p=findP(l.pid), c=colorOf(p,l.ck); return `${i+1}) ${p.ar} – ${p.name} ${c.name}\n   المقاس: ${l.sz} | العدد: ${l.q} | السعر: ${money(p.price*l.q)}`; });
   const ref=cart.map(l=>`${l.pid}.${l.ck}.${l.sz}.${l.q}`).join(',');
-  return ['طلب جديد من موقع 7ABBO',`رقم الطلب: ${orderNo}`,'━━━━━━━━━━',...lines,'━━━━━━━━━━',`المنتجات: ${money(sub)}`,`الشحن: ${money(D.shipping)}`,`الإجمالي: ${money(sub+D.shipping)}`,'الدفع: عند الاستلام','━━━━━━━━━━',`الاسم: ${form.name.trim()}`,`الموبايل: ${form.phone.trim()}`,`المحافظة: ${form.gov}`,`العنوان: ${form.addr.trim().replace(/\n+/g,' ')}`].concat(form.notes.trim()?[`ملاحظات: ${form.notes.trim().replace(/\n+/g,' ')}`]:[]).concat(['━━━━━━━━━━',`متابعة الطلب (للمحل): ${ADMIN}#o-${orderNo}`,`ref: 7ABBO|v1|${orderNo}|${ref}`]).join('\n');
+  return ['طلب جديد من موقع HIMA STORE',`رقم الطلب: ${orderNo}`,'━━━━━━━━━━',...lines,'━━━━━━━━━━',`المنتجات: ${money(sub)}`,`الشحن: ${money(D.shipping)}`,`الإجمالي: ${money(sub+D.shipping)}`,'الدفع: عند الاستلام','━━━━━━━━━━',`الاسم: ${form.name.trim()}`,`الموبايل: ${form.phone.trim()}`,`المحافظة: ${form.gov}`,`العنوان: ${form.addr.trim().replace(/\n+/g,' ')}`].concat(form.notes.trim()?[`ملاحظات: ${form.notes.trim().replace(/\n+/g,' ')}`]:[]).concat(['━━━━━━━━━━',`متابعة الطلب (للمحل): ${ADMIN}#o-${orderNo}`,`ref: HIMA|v1|${orderNo}|${ref}`]).join('\n');
 }
 function updMsg(){ const m=buildMsg(); $("msgPrev").textContent=m; $('send').href=`https://wa.me/${D.whatsapp}?text=${encodeURIComponent(m)}`; }
 $('cartBtn').addEventListener('click',()=>{ validateCart(); saveCart(); step='cart'; renderCart(); openPanel($('cart')); });
@@ -540,13 +550,39 @@ function renderGrid(){
   });
 }
 
+/* ---------- مخزون أونلاين ---------- */
+let stockOn=false;
+function hookStock(){
+  if(stockOn||!D||!window.himaFB) return; stockOn=true;
+  window.himaFB.watchStock(m=>{
+    if(!Object.keys(m).length) return;
+    D.products.forEach(p=>p.colors.forEach(c=>{ const s=m[p.id+'.'+c.key]; if(s) c.stock={S:+s.S||0,M:+s.M||0,L:+s.L||0,XL:+s.XL||0,XXL:+s.XXL||0}; }));
+    validateCart(); saveCart(); show(idx,0);
+    if($('detail').classList.contains('on')&&dP) renderDetail();
+    if($('cart').classList.contains('on')&&step==='cart') renderCart();
+  });
+}
+addEventListener('hima-fb',hookStock);
 /* ---------- تشغيل ---------- */
-setMode(store.get('7abbo-mode','light'));
+setMode(store.get('hima-mode','light'));
 fetch('products.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(data=>{
-  D=data; cart=store.get('7abbo-cart',[]); validateCart(); buildSlides(); renderCats(); show(0,1); renderChips(); $('shipTxt').textContent=money(D.shipping); saveCart();
+  D=data; cart=store.get('hima-cart',[]); validateCart(); buildSlides(); renderCats(); show(0,1); renderChips(); $('shipTxt').textContent=money(D.shipping); saveCart(); hookStock();
   D.products.forEach(p=>p.colors.forEach(c=>{const i=new Image();i.src=c.img;}));
 }).catch(()=>{ $('pname').textContent='مش قادر أحمّل المنتجات – جرّب تعمل تحديث للصفحة.'; });
 }
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, doc, setDoc, collection, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+try{
+  const app = initializeApp({apiKey:"AIzaSyBCOVuaD83doYy26FSzR_K2sn2YYTR35k4",authDomain:"hima-store-d9bc8.firebaseapp.com",projectId:"hima-store-d9bc8",storageBucket:"hima-store-d9bc8.firebasestorage.app",messagingSenderId:"229071799935",appId:"1:229071799935:web:4dc3f7ffe9a4e7edd5a14a"});
+  const db = getFirestore(app);
+  window.himaFB = {
+    saveOrder: (o) => setDoc(doc(db,'orders',o.no), {...o, createdAt: serverTimestamp()}),
+    watchStock: (cb) => onSnapshot(collection(db,'stock'), s => { const m={}; s.forEach(d=>m[d.id]=d.data()); cb(m); }, () => {})
+  };
+  window.dispatchEvent(new Event('hima-fb'));
+}catch(e){}
 </script>
 </body>
 </html>
